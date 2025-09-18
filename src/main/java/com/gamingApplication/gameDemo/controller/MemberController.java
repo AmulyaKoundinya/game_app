@@ -3,6 +3,8 @@ package com.gamingApplication.gameDemo.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,39 +15,40 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.gamingApplication.gameDemo.model.Member;
-import com.gamingApplication.gameDemo.repository.MemberRepository;
+import com.gamingApplication.gameDemo.services.MemberService;
 
 @RestController
 @RequestMapping("/api/members")
 public class MemberController {
 
     @Autowired
-    private MemberRepository memberRepository;
-
-    @GetMapping
-    public List<Member> getAllMembers() {
-        return memberRepository.findAll();
-    }
+    private MemberService service;
 
     @PostMapping
-    public Member createMember(@RequestBody Member member) {
-        return memberRepository.save(member);
+    public ResponseEntity<Member> create(@RequestBody Member member) {
+        Member saved = service.create(member);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Member>> findAll() {
+        return ResponseEntity.ok(service.findAll());
     }
 
     @GetMapping("/{id}")
-    public Member getMemberById(@PathVariable String id) {
-        return memberRepository.findById(id).orElse(null);
+    public ResponseEntity<Member> findById(@PathVariable String id) {
+        return ResponseEntity.ok(service.findById(id));
     }
 
     @PutMapping("/{id}")
-    public Member updateMember(@PathVariable String id, @RequestBody Member member) {
-        member.setId(id);
-        return memberRepository.save(member);
+    public ResponseEntity<Member> update(@PathVariable String id, @RequestBody Member member) {
+        return ResponseEntity.ok(service.update(id, member));
     }
 
     @DeleteMapping("/{id}")
-    public void deleteMember(@PathVariable String id) {
-        memberRepository.deleteById(id);
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
 
